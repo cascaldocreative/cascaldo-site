@@ -1,0 +1,1615 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cascaldo Creative — Sito + Login + Dashboard</title>
+  <meta name="description" content="Cascaldo Creative: sito one-page con area Collaboratori e Area CEO (demo)." />
+  <style>
+    :root{
+      --sun:#FFED00;
+      --ink:#000101;
+      --warm:#FAFAF7;
+      --beige:#EDE6D8;
+      --human:#6E6E6E;
+      --glass: rgba(250,250,247,.72);
+      --radius: 26px;
+      --radius2: 18px;
+      --shadow: 0 28px 80px rgba(0,0,0,.18);
+      --shadow2: 0 16px 36px rgba(0,0,0,.12);
+      --line: rgba(0,0,0,.10);
+      --line2: rgba(0,0,0,.14);
+      --danger: #b00020;
+      --ok: #116d2b;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      color:var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background:
+        radial-gradient(900px 650px at 15% 10%, rgba(255,237,0,.25), transparent 60%),
+        radial-gradient(900px 600px at 85% 25%, rgba(237,230,216,.75), transparent 55%),
+        radial-gradient(1200px 700px at 50% 120%, rgba(0,1,1,.08), transparent 55%),
+        var(--warm);
+      overflow-x:hidden;
+    }
+
+    a{color:inherit}
+    .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+
+    /* --- UI --- */
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:10px;
+      border-radius:999px;
+      padding:12px 16px;
+      font-weight:900;
+      font-size:13px;
+      border:1px solid rgba(0,0,0,.12);
+      background:rgba(0,0,0,.02);
+      cursor:pointer;
+      text-decoration:none;
+      transition: transform .18s ease, background .18s ease, box-shadow .18s ease, border-color .18s ease;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .btn:hover{transform: translateY(-1px); background: rgba(0,0,0,.04)}
+    .btn:active{transform: translateY(1px) scale(.99)}
+    .btn-primary{background:var(--sun); border-color: rgba(0,0,0,.18)}
+    .btn-primary:hover{box-shadow: 0 18px 40px rgba(255,237,0,.25)}
+    .btn-ghost{background:rgba(250,250,247,.75)}
+    .btn-danger{background: rgba(176,0,32,.10); border-color: rgba(176,0,32,.25)}
+    .btn-danger:hover{background: rgba(176,0,32,.14)}
+    .btn:disabled{opacity:.55; cursor:not-allowed; transform:none}
+
+    .pill{
+      border:1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 10px;
+      background: rgba(250,250,247,.75);
+      font-size: 12px;
+      color: rgba(0,1,1,.80);
+      display:inline-flex;align-items:center;gap:10px;
+    }
+    .dot{width:9px;height:9px;border-radius:999px;background:var(--sun); box-shadow:0 0 0 6px rgba(255,237,0,.18)}
+
+    .card{
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(250,250,247,.82);
+      box-shadow: var(--shadow2);
+      padding: 16px;
+    }
+
+    .grid2{display:grid;grid-template-columns: 1fr 1fr;gap:14px}
+    .grid3{display:grid;grid-template-columns: repeat(3, 1fr);gap:14px}
+    .grid4{display:grid;grid-template-columns: repeat(4, 1fr);gap:14px}
+    @media (max-width: 980px){
+      .grid2,.grid3,.grid4{grid-template-columns:1fr}
+    }
+
+    .topbar{
+      position: sticky; top: 0; z-index: 50;
+      background: var(--glass);
+      backdrop-filter: blur(12px) saturate(160%);
+      border-bottom: 1px solid rgba(0,0,0,.08);
+    }
+    .topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+    .brand{display:flex;gap:10px;align-items:center;text-decoration:none}
+    .sunmark{width:34px;height:34px;border-radius:999px;background:var(--sun);box-shadow: 0 12px 30px rgba(255,237,0,.22)}
+    .brand b{font-size:14px;letter-spacing:.4px}
+    .brand span{display:block;font-size:12px;color:var(--human);margin-top:2px}
+
+    .nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .nav a{font-size:13px;padding:10px 10px;border-radius:999px;text-decoration:none;color: rgba(0,1,1,.84)}
+    .nav a:hover{background: rgba(0,0,0,.05)}
+    @media (max-width: 720px){
+      .nav .hide-sm{display:none}
+    }
+
+    /* --- Sections --- */
+    section{padding:56px 0}
+    h1{margin:18px 0 8px;font-size: clamp(40px, 6vw, 64px); letter-spacing: -1.2px; line-height: .98}
+    h2{margin:0 0 10px;font-size: clamp(26px, 3.2vw, 40px); letter-spacing: -.6px}
+    h3{margin:0 0 8px; font-size: 18px}
+    p{margin:0; color: rgba(0,1,1,.74); line-height: 1.6}
+    .kicker{color:var(--human); font-size:13px; line-height: 1.55; max-width: 70ch}
+
+    /* --- Inputs (più belli) --- */
+    .field{display:grid; gap:6px}
+    label{font-size:12px;color: rgba(0,1,1,.82); font-weight:850}
+    input, textarea, select{
+      width:100%;
+      padding: 13px 14px;
+      border-radius: 16px;
+      border:1px solid var(--line2);
+      background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(250,250,247,.92));
+      font: inherit;
+      outline: none;
+      transition: box-shadow .18s ease, border-color .18s ease, transform .18s ease;
+      box-shadow: 0 10px 22px rgba(0,0,0,.06);
+    }
+    input::placeholder, textarea::placeholder{color: rgba(110,110,110,.85)}
+    input:focus, textarea:focus, select:focus{
+      border-color: rgba(0,0,0,.22);
+      box-shadow: 0 0 0 7px rgba(255,237,0,.22), 0 14px 28px rgba(0,0,0,.10);
+      transform: translateY(-1px);
+    }
+    textarea{min-height: 110px; resize: vertical}
+
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    @media (max-width: 720px){.row{grid-template-columns:1fr}}
+
+    /* --- Toast --- */
+    .toast{
+      position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(20px);
+      opacity:0;pointer-events:none;
+      background: rgba(0,1,1,.92);
+      color: var(--warm);
+      padding:10px 14px;border-radius:999px;font-weight:900;
+      transition:.2s;
+      box-shadow: 0 16px 40px rgba(0,0,0,.25)
+    }
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+    /* --- Lists --- */
+    .list{display:grid;gap:10px;margin-top:12px}
+    .item{
+      border-radius: 18px;
+      border:1px solid rgba(0,0,0,.10);
+      background: rgba(250,250,247,.90);
+      padding: 12px;
+      cursor:pointer;
+      transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+    }
+    .item:hover{transform: translateY(-1px); box-shadow: 0 14px 28px rgba(0,0,0,.10)}
+    .item.selected{
+      border-color: rgba(0,0,0,.28);
+      box-shadow: 0 0 0 7px rgba(255,237,0,.20), 0 18px 36px rgba(0,0,0,.10);
+      background: linear-gradient(180deg, rgba(255,237,0,.12), rgba(250,250,247,.92));
+    }
+    .item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .badge{font-size:12px;font-weight:950;padding:6px 10px;border-radius:999px;border:1px solid rgba(0,0,0,.10);background: rgba(0,0,0,.03)}
+    .badge.sun{background: rgba(255,237,0,.55)}
+    .badge.ok{background: rgba(17,109,43,.14); border-color: rgba(17,109,43,.22)}
+    .badge.warn{background: rgba(176,0,32,.10); border-color: rgba(176,0,32,.25)}
+    .mini{font-size:12px;color: var(--human);line-height:1.45}
+    .help{
+      font-size:12px; line-height:1.45;
+      color: rgba(0,1,1,.72);
+      padding:10px 12px;
+      border-radius: 16px;
+      border:1px dashed rgba(0,0,0,.18);
+      background: rgba(237,230,216,.35);
+      margin-top:10px;
+    }
+
+    /* --- Views --- */
+    .view{display:none}
+    .view.show{display:block}
+
+    footer{padding:34px 0 48px;border-top:1px solid rgba(0,0,0,.08); background: linear-gradient(180deg, transparent, rgba(237,230,216,.35))}
+
+    /* --- Modal system (bello) --- */
+    .overlay{
+      position:fixed; inset:0;
+      display:none; align-items:center; justify-content:center;
+      z-index: 999;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(8px);
+    }
+    .overlay.show{display:flex}
+    .modal{
+      width:min(860px, 94vw);
+      background: rgba(250,250,247,.94);
+      border:1px solid rgba(0,0,0,.14);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    .modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .iconbtn{
+      width:40px;height:40px;border-radius:14px;border:1px solid rgba(0,0,0,.12);
+      background:rgba(0,0,0,.03);cursor:pointer;font-weight:950
+    }
+    .modal-body{margin-top:12px}
+    .modal-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; align-items:center}
+    .modal-title{display:flex; align-items:center; gap:10px}
+    .modal-title b{font-size:13px; letter-spacing:.2px}
+
+    /* --- Tabs login --- */
+    .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .tab{border-radius:999px;padding:10px 12px;border:1px solid rgba(0,0,0,.12);background:rgba(0,0,0,.02);cursor:pointer;font-weight:900}
+    .tab.active{background: rgba(255,237,0,.55); box-shadow: 0 14px 24px rgba(255,237,0,.18)}
+
+    /* --- Dev tests hidden --- */
+    #devTests{display:none; white-space:pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 12px;}
+  </style>
+</head>
+
+<body>
+
+  <header class="topbar">
+    <div class="wrap">
+      <div class="topbar-inner">
+        <a class="brand" href="#top" aria-label="Vai in alto">
+          <div class="sunmark" aria-hidden="true"></div>
+          <div>
+            <b>Cascaldo Creative</b>
+            <span>casa creativa • UGC • podcast • format</span>
+          </div>
+        </a>
+
+        <nav class="nav" aria-label="Menu">
+          <a class="hide-sm" href="#chi">Chi siamo</a>
+          <a class="hide-sm" href="#cosa">Cosa facciamo</a>
+          <a class="hide-sm" href="#come">Come lavoriamo</a>
+          <a class="hide-sm" href="#collabora">Collabora</a>
+          <a class="btn btn-ghost" href="#" id="openLogin">Login</a>
+          <a class="btn btn-primary" href="#collabora">Parliamone</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- PUBLIC SITE -->
+  <main id="public" class="view show">
+    <div class="wrap" id="top">
+
+      <section style="padding-top:34px">
+        <div class="pill"><span class="dot" aria-hidden="true"></span> Qui le idee crescono con calma.</div>
+        <h1>Cascaldo Creative</h1>
+        <p class="kicker">Un posto dove la creatività si sente a casa. UGC, PrimeZone, format e community — senza rumore. Con luce, tempo e cura.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px">
+          <a class="btn btn-primary" href="#cosa">Scopri Cascaldo</a>
+          <button class="btn btn-ghost" id="heroLogin">Login collaboratori</button>
+        </div>
+      </section>
+
+      <section id="chi">
+        <h2>Chi siamo</h2>
+        <p class="kicker">Non una vetrina. Una casa creativa: persone, idee e progetti che crescono insieme.</p>
+        <div class="grid2" style="margin-top:14px">
+          <div class="card">
+            <div class="pill" style="display:inline-flex"><span class="dot"></span> Una frase che ci guida</div>
+            <h3 style="margin-top:12px">Qui si crea insieme.</h3>
+            <p>Cascaldo Creative nasce per costruire uno spazio dove la creatività è naturale, non forzata. Dove i progetti fanno stare bene, e le relazioni contano più delle metriche.</p>
+          </div>
+          <div class="card" style="background: linear-gradient(180deg, rgba(237,230,216,.65), rgba(250,250,247,.90));">
+            <div class="pill" style="display:inline-flex"><span class="dot"></span> Sensazione</div>
+            <h3 style="margin-top:12px">Sole, silenzio, movimento.</h3>
+            <p>Linee pulite, luce vera, parole semplici. Cascaldo respira: pochi elementi, scelti bene. Il resto è spazio per te.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="cosa">
+        <h2>Cosa facciamo</h2>
+        <p class="kicker">Quattro rami, un’unica radice: creare esperienze vive.</p>
+        <div class="grid4" style="margin-top:14px">
+          <div class="card"><h3>🎥 UGC</h3><p>Racconti veri, curati, vivi. Niente finto.</p></div>
+          <div class="card"><h3>🎙 PrimeZone</h3><p>Una voce che parla di sogni e crescita.</p></div>
+          <div class="card"><h3>📺 Format</h3><p>Giochi, quiz, mini-reality: umani, leggeri.</p></div>
+          <div class="card"><h3>🌐 Community</h3><p>Una famiglia allargata: presenza, supporto, casa.</p></div>
+        </div>
+      </section>
+
+      <section id="come">
+        <h2>Come lavoriamo</h2>
+        <p class="kicker">Poche regole, scelte bene. La creatività funziona quando ci si sente a casa.</p>
+        <div class="grid3" style="margin-top:14px">
+          <div class="card"><h3>Ascolto</h3><p>Prima capiamo. Poi proponiamo.</p></div>
+          <div class="card"><h3>Tempi umani</h3><p>Il lavoro non vale se ti svuota.</p></div>
+          <div class="card"><h3>Crescita condivisa</h3><p>Nessuno sale da solo: saliamo insieme.</p></div>
+        </div>
+      </section>
+
+      <section id="collabora">
+        <h2>Collabora con noi</h2>
+        <p class="kicker">Se hai voglia di creare (o di raccontare il tuo brand in modo vero), parliamone.</p>
+        <div class="grid2" style="margin-top:14px">
+          <div class="card">
+            <h3>Per creator</h3>
+            <p>Video, foto, editing, storytelling, podcast, format: se hai energia e rispetto, trovi spazio.</p>
+            <div style="margin-top:12px"><button class="btn btn-primary" id="ctaCreator">Proponiti</button></div>
+          </div>
+          <div class="card">
+            <h3>Per brand</h3>
+            <p>UGC, campagne, contenuti e idee che non sembrano pubblicità. Cura, ritmo umano, qualità.</p>
+            <div style="margin-top:12px"><button class="btn btn-primary" id="ctaBrand">Scrivici</button></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <h3>Contatto rapido (demo)</h3>
+          <p class="mini">In questa demo non inviamo email: salviamo un lead locale per farti vedere il flusso. Online lo colleghiamo a un backend.</p>
+
+          <form id="leadForm" style="margin-top:12px">
+            <div class="row">
+              <div class="field">
+                <label for="leadType">Tipo</label>
+                <select id="leadType" required>
+                  <option value="" disabled selected>Seleziona…</option>
+                  <option value="creator">Creator</option>
+                  <option value="brand">Brand</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="leadEmail">Email</label>
+                <input id="leadEmail" type="email" placeholder="nome@email.com" required />
+              </div>
+            </div>
+            <div class="field" style="margin-top:10px">
+              <label for="leadMsg">Messaggio</label>
+              <textarea id="leadMsg" placeholder="Raccontaci in 6–10 righe. Niente formalità." required></textarea>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:10px">
+              <button class="btn btn-primary" type="submit">Invia</button>
+              <button class="btn btn-ghost" type="button" id="openLogin2">Hai già accesso? Login</button>
+              <span class="mini">📧 cascaldocreative@gmail.com • IG: @cascaldocreative</span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </div>
+
+    <footer>
+      <div class="wrap">
+        <div class="pill"><span class="dot"></span> Cascaldo è un progetto vivo.</div>
+        <p style="margin-top:12px" class="kicker">Se sei qui, un motivo c’è. ☀️</p>
+        <p class="mini" style="margin-top:10px">© <span id="year"></span> Cascaldo Creative</p>
+      </div>
+    </footer>
+  </main>
+
+  <!-- COLLAB DASHBOARD -->
+  <main id="collab" class="view">
+    <div class="wrap">
+      <section style="padding-top:34px">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div>
+            <div class="pill"><span class="dot"></span> Dashboard Collaboratore</div>
+            <h2 style="margin-top:12px">Ciao <span id="collabEmail"></span> ✨</h2>
+            <p class="kicker">Qui gestisci profilo, lavori assegnati e consegne.</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-ghost" id="collabBack">Torna al sito</button>
+            <button class="btn btn-primary" id="logoutCollab">Logout</button>
+          </div>
+        </div>
+
+        <div class="grid2" style="margin-top:14px">
+          <div class="card">
+            <h3>Profilo</h3>
+            <p class="mini">Bio + link (IG / portfolio). Usato dal CEO per scegliere i creator giusti.</p>
+
+            <div class="row" style="margin-top:10px">
+              <div class="field">
+                <label for="pBio">Bio</label>
+                <input id="pBio" placeholder="Due righe vere, non pubblicità." />
+              </div>
+              <div class="field">
+                <label for="pLinks">Link</label>
+                <input id="pLinks" placeholder="IG / portfolio / Drive" />
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+              <button class="btn btn-primary" id="saveProfile">Salva profilo</button>
+              <button class="btn btn-ghost" id="resetProfile">Reset</button>
+            </div>
+          </div>
+
+          <div class="card" style="background: linear-gradient(180deg, rgba(237,230,216,.65), rgba(250,250,247,.90));">
+            <h3>Consegne</h3>
+            <p class="mini">Invia link del lavoro (Drive/WeTransfer/Dropbox) e una nota breve.</p>
+
+            <div class="row" style="margin-top:10px">
+              <div class="field">
+                <label for="subJob">Lavoro</label>
+                <select id="subJob"></select>
+              </div>
+              <div class="field">
+                <label for="subLink">Link consegna</label>
+                <input id="subLink" placeholder="https://..." />
+              </div>
+            </div>
+
+            <div class="field" style="margin-top:10px">
+              <label for="subNote">Nota</label>
+              <input id="subNote" placeholder="2 righe: cosa hai fatto / cosa manca" />
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+              <button class="btn btn-primary" id="sendSubmission">Invia consegna</button>
+              <button class="btn btn-ghost" id="clearSubmission">Pulisci</button>
+            </div>
+
+            <div class="help">Tip: carica su Drive/Dropbox e manda il link. Così resti a costo 0 per sempre.</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <div>
+              <h3>I tuoi lavori</h3>
+              <p class="mini">Assegnati dal CEO. Puoi cambiare stato: in corso / consegnato.</p>
+            </div>
+            <button class="btn btn-ghost" id="refreshMy">Aggiorna</button>
+          </div>
+          <div class="list" id="myJobs"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- CEO DASHBOARD -->
+  <main id="ceo" class="view">
+    <div class="wrap">
+      <section style="padding-top:34px">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div>
+            <div class="pill"><span class="dot"></span> Area CEO</div>
+            <h2 style="margin-top:12px">Controllo & progetti</h2>
+            <p class="kicker">Clicca un elemento nelle liste per selezionarlo. Poi usa i bottoni (zero prompt brutti).</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-ghost" id="ceoBack">Torna al sito</button>
+            <button class="btn btn-primary" id="logoutCeo">Logout</button>
+          </div>
+        </div>
+
+        <div class="grid3" style="margin-top:14px">
+          <div class="card">
+            <h3>Collaboratori</h3>
+            <p class="mini">Seleziona un collaboratore dalla lista per attivare/disattivare/eliminare.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+              <button class="btn btn-primary" id="newCollab">Crea account</button>
+              <button class="btn btn-ghost" id="toggleCollab">Attiva/Disattiva</button>
+              <button class="btn btn-danger" id="deleteCollab">Elimina</button>
+            </div>
+            <div class="mini" style="margin-top:10px"><b>Selezionato:</b> <span id="selectedCollabLabel">—</span></div>
+            <div class="list" id="collabList"></div>
+          </div>
+
+          <div class="card" style="background: linear-gradient(180deg, rgba(255,237,0,.10), rgba(250,250,247,.90));">
+            <h3>Lavori</h3>
+            <p class="mini">Seleziona un lavoro per aggiornarlo o chiuderlo.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+              <button class="btn btn-primary" id="newJob">Aggiungi lavoro</button>
+              <button class="btn btn-ghost" id="updateJob">Aggiorna stato</button>
+              <button class="btn btn-ghost" id="closeJob">Chiudi</button>
+            </div>
+            <div class="mini" style="margin-top:10px"><b>Selezionato:</b> <span id="selectedJobLabel">—</span></div>
+            <div class="list" id="jobList"></div>
+          </div>
+
+          <div class="card" style="background: linear-gradient(180deg, rgba(237,230,216,.65), rgba(250,250,247,.90));">
+            <h3>Inbox</h3>
+            <p class="mini">Seleziona un lead per taggare o archiviare.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+              <button class="btn btn-primary" id="refreshLeads">Aggiorna</button>
+              <button class="btn btn-ghost" id="tagLead">Tagga</button>
+              <button class="btn btn-ghost" id="archiveLead">Archivia</button>
+            </div>
+            <div class="mini" style="margin-top:10px"><b>Selezionato:</b> <span id="selectedLeadLabel">—</span></div>
+            <div class="list" id="leadList"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <div>
+              <h3>Consegne ricevute</h3>
+              <p class="mini">Seleziona una consegna per fare revisione (approvato / modifiche / in revisione).</p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-ghost" id="refreshSubs">Aggiorna</button>
+              <button class="btn btn-primary" id="reviewSub">Revisione</button>
+            </div>
+          </div>
+          <div class="mini" style="margin-top:10px"><b>Selezionato:</b> <span id="selectedSubLabel">—</span></div>
+          <div class="list" id="subList"></div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <h3>Impostazioni CEO (utili)</h3>
+          <p class="mini">• Genera brief standard • Esporta dati • Reset demo database</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+            <button class="btn btn-ghost" id="makeBrief">Crea brief</button>
+            <button class="btn btn-ghost" id="exportData">Esporta JSON</button>
+            <button class="btn btn-primary" id="resetDB">Reset DB</button>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- LOGIN OVERLAY -->
+  <div class="overlay" id="loginOverlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Login">
+      <div class="modal-head">
+        <div class="modal-title">
+          <div class="pill"><span class="dot"></span> Login Cascaldo</div>
+          <b>Accesso</b>
+        </div>
+        <button class="iconbtn" id="closeLogin" aria-label="Chiudi">✕</button>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Ruolo">
+        <button class="tab active" id="tabCollab" data-role="collab" role="tab" aria-selected="true">Collaboratore</button>
+        <button class="tab" id="tabCeo" data-role="ceo" role="tab" aria-selected="false">CEO</button>
+      </div>
+
+      <form id="loginForm" style="margin-top:12px">
+        <div class="row">
+          <div class="field">
+            <label for="loginEmail">Email</label>
+            <input id="loginEmail" type="email" autocomplete="username" placeholder="nome@email.com" required />
+          </div>
+          <div class="field">
+            <label for="loginPass">Password</label>
+            <input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••" required />
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-primary" type="submit">Entra</button>
+          <button class="btn btn-ghost" type="button" id="demoCreds">Demo</button>
+          <span class="mini">Preview locale (non sicura). Per online protetto serve backend.</span>
+        </div>
+
+        <div class="mini" id="loginError" style="display:none;color:var(--danger);margin-top:8px;font-weight:900"></div>
+      </form>
+
+      <div class="help">
+        Demo:
+        <b>CEO</b> ceo@cascaldo.local / cascaldoCEO — <b>Collab</b> collab@cascaldo.local / cascaldoTEAM
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTION MODAL (riusabile) -->
+  <div class="overlay" id="actionOverlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Azione">
+      <div class="modal-head">
+        <div class="modal-title">
+          <div class="pill"><span class="dot"></span> Azione</div>
+          <b id="actionTitle">—</b>
+        </div>
+        <button class="iconbtn" id="closeAction" aria-label="Chiudi">✕</button>
+      </div>
+
+      <div class="modal-body" id="actionBody"></div>
+
+      <div class="modal-actions" id="actionActions"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">OK</div>
+  <pre id="devTests" aria-hidden="true"></pre>
+
+  <script>
+    // =====================
+    // 1) NOTE IMPORTANTI
+    // =====================
+    // Questo file è una DEMO “finalizzata” lato UI con salvataggio su localStorage.
+    // Puoi metterla online come demo, ma NON è un login sicuro.
+    // Per produzione: Supabase/Firebase + ruoli + RLS + storage.
+
+    // =====================
+    // 2) UTIL
+    // =====================
+    const $ = (q) => document.querySelector(q);
+    const $$ = (q) => Array.from(document.querySelectorAll(q));
+
+    const toast = $('#toast');
+    function toastMsg(msg){
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(()=> toast.classList.remove('show'), 1800);
+    }
+
+    function showView(id){
+      $$('.view').forEach(v => v.classList.remove('show'));
+      const el = $('#' + id);
+      if(el) el.classList.add('show');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    function escapeHTML(str){
+      return String(str)
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'",'&#039;');
+    }
+
+    // =====================
+    // 3) DB (localStorage)
+    // =====================
+    const KEY = 'cascaldo_app_v2';
+
+    function uid(prefix='id'){
+      return prefix + '_' + Math.random().toString(16).slice(2) + '_' + Date.now().toString(16);
+    }
+
+    const DefaultDB = () => ({
+      users: {
+        'ceo@cascaldo.local': { role:'ceo', active:true, name:'Sebbi', profile:{bio:'', links:''} },
+        'collab@cascaldo.local': { role:'collab', active:true, name:'Collaboratore', profile:{bio:'', links:''} },
+      },
+      jobs: [],
+      submissions: [],
+      leads: []
+    });
+
+    function loadDB(){
+      try{
+        const raw = localStorage.getItem(KEY);
+        if(!raw) return DefaultDB();
+        const parsed = JSON.parse(raw);
+        return Object.assign(DefaultDB(), parsed);
+      }catch{
+        return DefaultDB();
+      }
+    }
+
+    function saveDB(db){
+      localStorage.setItem(KEY, JSON.stringify(db));
+    }
+
+    let db = loadDB();
+    let session = { email: null, role: null };
+
+    // Selections (CEO)
+    let selectedCollabEmail = null;
+    let selectedJobId = null;
+    let selectedLeadId = null;
+    let selectedSubId = null;
+
+    function resetSelections(){
+      selectedCollabEmail = null;
+      selectedJobId = null;
+      selectedLeadId = null;
+      selectedSubId = null;
+      updateSelectedLabels();
+    }
+
+    function updateSelectedLabels(){
+      $('#selectedCollabLabel').textContent = selectedCollabEmail || '—';
+      const job = db.jobs.find(j => j.id === selectedJobId);
+      $('#selectedJobLabel').textContent = job ? job.title : '—';
+      const lead = db.leads.find(l => l.id === selectedLeadId);
+      $('#selectedLeadLabel').textContent = lead ? lead.email : '—';
+      const sub = db.submissions.find(s => s.id === selectedSubId);
+      $('#selectedSubLabel').textContent = sub ? (sub.from + ' • ' + (jobTitleById(sub.jobId) || 'Lavoro')) : '—';
+    }
+
+    function jobTitleById(jobId){
+      const j = db.jobs.find(x => x.id === jobId);
+      return j ? j.title : '';
+    }
+
+    // Seed demo jobs
+    if(db.jobs.length === 0){
+      db.jobs.push({ id: uid('job'), title:'UGC — Video 1', assignee:'collab@cascaldo.local', status:'assegnato', brief:'Riprese naturali, 20–30s, hook entro 2s.', createdAt: Date.now() });
+      db.jobs.push({ id: uid('job'), title:'PrimeZone — Clip teaser', assignee:'collab@cascaldo.local', status:'assegnato', brief:'Teaser 15s, sottotitoli, vibe calda.', createdAt: Date.now() });
+      saveDB(db);
+    }
+
+    // =====================
+    // 4) MODAL AZIONI (bella)
+    // =====================
+    const actionOverlay = $('#actionOverlay');
+    const actionTitle = $('#actionTitle');
+    const actionBody = $('#actionBody');
+    const actionActions = $('#actionActions');
+
+    function openAction(title, bodyHTML, actionsHTML){
+      actionTitle.textContent = title;
+      actionBody.innerHTML = bodyHTML;
+      actionActions.innerHTML = actionsHTML;
+      actionOverlay.classList.add('show');
+      actionOverlay.setAttribute('aria-hidden','false');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeAction(){
+      actionOverlay.classList.remove('show');
+      actionOverlay.setAttribute('aria-hidden','true');
+      document.body.style.overflow = '';
+      actionBody.innerHTML = '';
+      actionActions.innerHTML = '';
+    }
+
+    $('#closeAction').addEventListener('click', closeAction);
+    actionOverlay.addEventListener('click', (e)=>{ if(e.target === actionOverlay) closeAction(); });
+
+    // =====================
+    // 5) LOGIN
+    // =====================
+    const overlay = $('#loginOverlay');
+    const loginError = $('#loginError');
+    let activeLoginRole = 'collab';
+
+    function openLogin(){
+      overlay.classList.add('show');
+      overlay.setAttribute('aria-hidden','false');
+      loginError.style.display = 'none';
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLogin(){
+      overlay.classList.remove('show');
+      overlay.setAttribute('aria-hidden','true');
+      document.body.style.overflow = '';
+    }
+
+    function setLoginRole(role){
+      activeLoginRole = role;
+      $$('.tab').forEach(t => {
+        const on = t.getAttribute('data-role') === role;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+
+    $('#openLogin').addEventListener('click', (e)=>{ e.preventDefault(); openLogin(); });
+    $('#heroLogin').addEventListener('click', ()=> openLogin());
+    $('#openLogin2').addEventListener('click', ()=> openLogin());
+    $('#closeLogin').addEventListener('click', ()=> closeLogin());
+    overlay.addEventListener('click', (e)=>{ if(e.target === overlay) closeLogin(); });
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape' && overlay.classList.contains('show')) closeLogin();
+      if(e.key === 'Escape' && actionOverlay.classList.contains('show')) closeAction();
+    });
+
+    $('#tabCollab').addEventListener('click', ()=> setLoginRole('collab'));
+    $('#tabCeo').addEventListener('click', ()=> setLoginRole('ceo'));
+
+    $('#demoCreds').addEventListener('click', ()=>{
+      if(activeLoginRole === 'ceo'){
+        $('#loginEmail').value = 'ceo@cascaldo.local';
+        $('#loginPass').value = 'cascaldoCEO';
+      } else {
+        $('#loginEmail').value = 'collab@cascaldo.local';
+        $('#loginPass').value = 'cascaldoTEAM';
+      }
+      toastMsg('Credenziali demo inserite ✅');
+    });
+
+    $('#loginForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      db = loadDB();
+      loginError.style.display = 'none';
+
+      const email = $('#loginEmail').value.trim().toLowerCase();
+      const pass = $('#loginPass').value;
+      const user = db.users[email];
+
+      const ok = (
+        (email === 'ceo@cascaldo.local' && pass === 'cascaldoCEO') ||
+        (email !== 'ceo@cascaldo.local' && pass === 'cascaldoTEAM')
+      );
+
+      if(!user || !user.active){
+        loginError.textContent = 'Account non valido o disattivato.';
+        loginError.style.display = 'block';
+        return;
+      }
+      if(user.role !== activeLoginRole){
+        loginError.textContent = 'Hai selezionato il ruolo sbagliato. Cambia tab.';
+        loginError.style.display = 'block';
+        return;
+      }
+      if(!ok){
+        loginError.textContent = 'Password errata (demo). Premi “Demo” per riempire.';
+        loginError.style.display = 'block';
+        return;
+      }
+
+      session = { email, role: user.role };
+      closeLogin();
+      toastMsg('Login riuscito ✨');
+      if(user.role === 'ceo') enterCEO(); else enterCollab();
+    });
+
+    function logout(){
+      session = { email:null, role:null };
+      resetSelections();
+      toastMsg('Logout');
+      showView('public');
+    }
+
+    // =====================
+    // 6) PUBLIC LEADS
+    // =====================
+    $('#ctaCreator').addEventListener('click', ()=>{ $('#leadType').value='creator'; $('#leadEmail').focus(); toastMsg('Compila il form 👇'); });
+    $('#ctaBrand').addEventListener('click', ()=>{ $('#leadType').value='brand'; $('#leadEmail').focus(); toastMsg('Compila il form 👇'); });
+
+    $('#leadForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      db = loadDB();
+      const type = $('#leadType').value;
+      const email = $('#leadEmail').value.trim();
+      const message = $('#leadMsg').value.trim();
+      db.leads.unshift({ id: uid('lead'), type, email, message, status:'nuovo', tag:'', createdAt: Date.now() });
+      saveDB(db);
+      e.target.reset();
+      toastMsg('Richiesta inviata ✅ (demo)');
+    });
+
+    // =====================
+    // 7) COLLAB VIEW
+    // =====================
+    function enterCollab(){
+      showView('collab');
+      $('#collabEmail').textContent = session.email;
+      loadCollabProfile();
+      renderMyJobs();
+      fillSubmissionJobs();
+    }
+
+    $('#logoutCollab').addEventListener('click', ()=> logout());
+    $('#collabBack').addEventListener('click', ()=> showView('public'));
+    $('#refreshMy').addEventListener('click', ()=>{ renderMyJobs(); fillSubmissionJobs(); toastMsg('Aggiornato'); });
+
+    function loadCollabProfile(){
+      db = loadDB();
+      const u = db.users[session.email];
+      $('#pBio').value = u?.profile?.bio || '';
+      $('#pLinks').value = u?.profile?.links || '';
+    }
+
+    $('#saveProfile').addEventListener('click', ()=>{
+      db = loadDB();
+      const u = db.users[session.email];
+      if(!u) return;
+      u.profile = { bio: $('#pBio').value.trim(), links: $('#pLinks').value.trim() };
+      saveDB(db);
+      toastMsg('Profilo aggiornato ✅');
+    });
+
+    $('#resetProfile').addEventListener('click', ()=>{ loadCollabProfile(); toastMsg('Ripristinato'); });
+
+    function renderMyJobs(){
+      db = loadDB();
+      const list = $('#myJobs');
+      list.innerHTML = '';
+      const mine = db.jobs.filter(j => j.assignee === session.email);
+      if(mine.length === 0){
+        list.innerHTML = '<div class="item"><b>Nessun lavoro assegnato</b><div class="mini">Quando il CEO assegna un lavoro, lo vedrai qui.</div></div>';
+        return;
+      }
+
+      mine.forEach(j => {
+        const it = document.createElement('div');
+        it.className = 'item';
+        it.innerHTML = `
+          <div class="item-top">
+            <div>
+              <b>${escapeHTML(j.title)}</b>
+              <div class="mini">Stato: <b>${escapeHTML(j.status)}</b> • Brief: ${escapeHTML(j.brief || '—')}</div>
+            </div>
+            <span class="badge ${j.status==='consegnato'?'sun':''}">${escapeHTML(j.status)}</span>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+            <button class="btn btn-ghost" data-act="start">Metti: in corso</button>
+            <button class="btn btn-primary" data-act="done">Metti: consegnato</button>
+          </div>
+        `;
+        it.querySelector('[data-act="start"]').addEventListener('click', ()=> setJobStatus(j.id, 'in corso'));
+        it.querySelector('[data-act="done"]').addEventListener('click', ()=> setJobStatus(j.id, 'consegnato'));
+        list.appendChild(it);
+      });
+    }
+
+    function setJobStatus(jobId, status){
+      db = loadDB();
+      const j = db.jobs.find(x => x.id === jobId);
+      if(!j) return;
+      j.status = status;
+      saveDB(db);
+      renderMyJobs();
+      fillSubmissionJobs();
+      toastMsg('Stato aggiornato');
+    }
+
+    function fillSubmissionJobs(){
+      db = loadDB();
+      const sel = $('#subJob');
+      sel.innerHTML = '';
+      const mine = db.jobs.filter(j => j.assignee === session.email && j.status !== 'chiuso');
+      if(mine.length === 0){
+        sel.innerHTML = '<option value="" disabled selected>Nessun lavoro</option>';
+        return;
+      }
+      mine.forEach(j => {
+        const opt = document.createElement('option');
+        opt.value = j.id;
+        opt.textContent = j.title;
+        sel.appendChild(opt);
+      });
+    }
+
+    $('#sendSubmission').addEventListener('click', ()=>{
+      const jobId = $('#subJob').value;
+      const link = $('#subLink').value.trim();
+      const note = $('#subNote').value.trim();
+      if(!jobId){ toastMsg('Seleziona un lavoro'); return; }
+      if(!link){ toastMsg('Inserisci un link'); return; }
+
+      db = loadDB();
+      const job = db.jobs.find(j => j.id === jobId);
+      if(!job){ toastMsg('Lavoro non trovato'); return; }
+
+      db.submissions.unshift({
+        id: uid('sub'),
+        jobId,
+        from: session.email,
+        link,
+        note,
+        status: 'in revisione',
+        createdAt: Date.now(),
+        reviewNote: ''
+      });
+
+      job.status = 'consegnato';
+
+      saveDB(db);
+      $('#subLink').value='';
+      $('#subNote').value='';
+      renderMyJobs();
+      toastMsg('Consegna inviata ✅');
+    });
+
+    $('#clearSubmission').addEventListener('click', ()=>{
+      $('#subLink').value='';
+      $('#subNote').value='';
+      toastMsg('Pulito');
+    });
+
+    // =====================
+    // 8) CEO VIEW
+    // =====================
+    function enterCEO(){
+      db = loadDB();
+      showView('ceo');
+      resetSelections();
+      renderCollabs();
+      renderJobs();
+      renderLeads();
+      renderSubs();
+      updateSelectedLabels();
+    }
+
+    $('#logoutCeo').addEventListener('click', ()=> logout());
+    $('#ceoBack').addEventListener('click', ()=> showView('public'));
+
+    // --- Render lists with selection ---
+    function selectItem(type, id){
+      if(type === 'collab'){ selectedCollabEmail = id; }
+      if(type === 'job'){ selectedJobId = id; }
+      if(type === 'lead'){ selectedLeadId = id; }
+      if(type === 'sub'){ selectedSubId = id; }
+      updateSelectedLabels();
+      // rerender to show selected class
+      renderCollabs();
+      renderJobs();
+      renderLeads();
+      renderSubs();
+    }
+
+    // Collaboratori
+    function renderCollabs(){
+      db = loadDB();
+      updateSelectedLabels();
+      const list = $('#collabList');
+      list.innerHTML = '';
+      const collabs = Object.entries(db.users)
+        .filter(([,u]) => u.role === 'collab')
+        .map(([email,u]) => ({ email, ...u }))
+        .sort((a,b)=> (b.active - a.active) || a.email.localeCompare(b.email));
+
+      if(collabs.length === 0){
+        list.innerHTML = '<div class="item"><b>Nessun collaboratore</b><div class="mini">Crea un account per iniziare.</div></div>';
+        return;
+      }
+
+      collabs.forEach(c => {
+        const it = document.createElement('div');
+        it.className = 'item' + (c.email === selectedCollabEmail ? ' selected' : '');
+        it.innerHTML = `
+          <div class="item-top">
+            <div>
+              <b>${escapeHTML(c.email)}</b>
+              <div class="mini">Attivo: <b>${c.active ? 'Sì' : 'No'}</b> • Bio: ${escapeHTML(c.profile?.bio || '—')}</div>
+              <div class="mini">Link: ${escapeHTML(c.profile?.links || '—')}</div>
+            </div>
+            <span class="badge ${c.active?'sun':'warn'}">${c.active?'attivo':'off'}</span>
+          </div>
+        `;
+        it.addEventListener('click', ()=> selectItem('collab', c.email));
+        list.appendChild(it);
+      });
+    }
+
+    // Lavori
+    function renderJobs(){
+      db = loadDB();
+      updateSelectedLabels();
+      const list = $('#jobList');
+      list.innerHTML = '';
+      if(db.jobs.length === 0){
+        list.innerHTML = '<div class="item"><b>Nessun lavoro</b><div class="mini">Crea un lavoro e assegnalo.</div></div>';
+        return;
+      }
+
+      db.jobs
+        .slice()
+        .sort((a,b)=> b.createdAt - a.createdAt)
+        .forEach(j => {
+          const it = document.createElement('div');
+          it.className = 'item' + (j.id === selectedJobId ? ' selected' : '');
+          it.innerHTML = `
+            <div class="item-top">
+              <div>
+                <b>${escapeHTML(j.title)}</b>
+                <div class="mini">Assegnato a: <b>${escapeHTML(j.assignee)}</b> • Stato: <b>${escapeHTML(j.status)}</b></div>
+                <div class="mini">Brief: ${escapeHTML(j.brief || '—')}</div>
+              </div>
+              <span class="badge ${j.status==='chiuso'?'':'sun'}">${escapeHTML(j.status)}</span>
+            </div>
+          `;
+          it.addEventListener('click', ()=> selectItem('job', j.id));
+          list.appendChild(it);
+        });
+    }
+
+    // Leads
+    function renderLeads(){
+      db = loadDB();
+      updateSelectedLabels();
+      const list = $('#leadList');
+      list.innerHTML = '';
+      if(db.leads.length === 0){
+        list.innerHTML = '<div class="item"><b>Nessuna richiesta</b><div class="mini">Le richieste dal sito appariranno qui.</div></div>';
+        return;
+      }
+
+      db.leads.forEach(l => {
+        const it = document.createElement('div');
+        it.className = 'item' + (l.id === selectedLeadId ? ' selected' : '');
+        it.innerHTML = `
+          <div class="item-top">
+            <div>
+              <b>${escapeHTML(l.email)}</b>
+              <div class="mini">Tipo: <b>${escapeHTML(l.type)}</b> • Stato: <b>${escapeHTML(l.status)}</b> • Tag: ${escapeHTML(l.tag || '—')}</div>
+              <div class="mini">Messaggio: ${escapeHTML(l.message)}</div>
+            </div>
+            <span class="badge ${l.status==='nuovo'?'sun':(l.status==='archiviato'?'warn':'')}">${escapeHTML(l.status)}</span>
+          </div>
+        `;
+        it.addEventListener('click', ()=> selectItem('lead', l.id));
+        list.appendChild(it);
+      });
+    }
+
+    // Submissions
+    function renderSubs(){
+      db = loadDB();
+      updateSelectedLabels();
+      const list = $('#subList');
+      list.innerHTML = '';
+      if(db.submissions.length === 0){
+        list.innerHTML = '<div class="item"><b>Nessuna consegna</b><div class="mini">Quando i collaboratori inviano, le vedi qui.</div></div>';
+        return;
+      }
+
+      db.submissions.forEach(s => {
+        const job = db.jobs.find(j => j.id === s.jobId);
+        const it = document.createElement('div');
+        it.className = 'item' + (s.id === selectedSubId ? ' selected' : '');
+        it.innerHTML = `
+          <div class="item-top">
+            <div>
+              <b>${escapeHTML(job?.title || 'Lavoro (mancante)')}</b>
+              <div class="mini">Da: <b>${escapeHTML(s.from)}</b> • Stato: <b>${escapeHTML(s.status)}</b></div>
+              <div class="mini">Link: ${escapeHTML(s.link)}</div>
+              <div class="mini">Nota: ${escapeHTML(s.note || '—')}</div>
+              ${s.reviewNote ? `<div class="mini"><b>Revisione:</b> ${escapeHTML(s.reviewNote)}</div>` : ''}
+            </div>
+            <span class="badge ${s.status==='in revisione'?'sun':(s.status==='approvato'?'ok':(s.status==='modifiche'?'warn':''))}">${escapeHTML(s.status)}</span>
+          </div>
+        `;
+        it.addEventListener('click', ()=> selectItem('sub', s.id));
+        list.appendChild(it);
+      });
+    }
+
+    // =====================
+    // 9) CEO ACTIONS (modals)
+    // =====================
+
+    // Create collaborator
+    $('#newCollab').addEventListener('click', ()=>{
+      openAction(
+        'Crea account collaboratore',
+        `
+          <div class="row">
+            <div class="field">
+              <label>Email</label>
+              <input id="mCollabEmail" type="email" placeholder="nome@email.com" />
+            </div>
+            <div class="field">
+              <label>Nome (opzionale)</label>
+              <input id="mCollabName" placeholder="Nome collaboratore" />
+            </div>
+          </div>
+          <div class="help">Nota: in demo la password è sempre <b>cascaldoTEAM</b>. In produzione invito email + reset password.</div>
+        `,
+        `
+          <button class="btn btn-primary" id="mCollabCreate">Crea</button>
+          <button class="btn btn-ghost" id="mCancel">Annulla</button>
+        `
+      );
+
+      $('#mCancel').addEventListener('click', closeAction);
+      $('#mCollabCreate').addEventListener('click', ()=>{
+        const email = ($('#mCollabEmail').value || '').trim().toLowerCase();
+        const name = ($('#mCollabName').value || '').trim();
+        if(!email){ toastMsg('Inserisci email'); return; }
+
+        db = loadDB();
+        if(db.users[email]){ toastMsg('Esiste già'); return; }
+        db.users[email] = { role:'collab', active:true, name, profile:{bio:'',links:''} };
+        saveDB(db);
+
+        selectedCollabEmail = email;
+        closeAction();
+        renderCollabs();
+        toastMsg('Account creato ✅');
+      });
+    });
+
+    // Toggle collaborator active
+    $('#toggleCollab').addEventListener('click', ()=>{
+      db = loadDB();
+      if(!selectedCollabEmail){ toastMsg('Seleziona un collaboratore'); return; }
+      const u = db.users[selectedCollabEmail];
+      if(!u || u.role !== 'collab'){ toastMsg('Collaboratore non valido'); return; }
+
+      openAction(
+        'Attiva / Disattiva',
+        `
+          <div class="card" style="border-radius:18px">
+            <b>${escapeHTML(selectedCollabEmail)}</b>
+            <div class="mini">Stato attuale: <b>${u.active ? 'ATTIVO' : 'DISATTIVO'}</b></div>
+          </div>
+          <div class="help">Consiglio: disattiva invece di eliminare se vuoi tenere storico lavori.</div>
+        `,
+        `
+          <button class="btn btn-primary" id="mToggle">${u.active ? 'Disattiva' : 'Attiva'}</button>
+          <button class="btn btn-ghost" id="mCancel">Annulla</button>
+        `
+      );
+
+      $('#mCancel').addEventListener('click', closeAction);
+      $('#mToggle').addEventListener('click', ()=>{
+        db = loadDB();
+        const user = db.users[selectedCollabEmail];
+        if(!user){ toastMsg('Non trovato'); return; }
+        user.active = !user.active;
+        saveDB(db);
+        closeAction();
+        renderCollabs();
+        toastMsg(user.active ? 'Attivato ✅' : 'Disattivato ✅');
+      });
+    });
+
+    // Delete collaborator
+    $('#deleteCollab').addEventListener('click', ()=>{
+      db = loadDB();
+      if(!selectedCollabEmail){ toastMsg('Seleziona un collaboratore'); return; }
+      const u = db.users[selectedCollabEmail];
+      if(!u || u.role !== 'collab'){ toastMsg('Collaboratore non valido'); return; }
+
+      openAction(
+        'Elimina collaboratore',
+        `
+          <div class="help" style="border-style:solid; border-color: rgba(176,0,32,.22); background: rgba(176,0,32,.06)">
+            <b>Attenzione:</b> elimini anche i lavori assegnati e le consegne collegate a questo collaboratore.
+          </div>
+          <div class="card" style="border-radius:18px;margin-top:10px">
+            <b>${escapeHTML(selectedCollabEmail)}</b>
+            <div class="mini">Se vuoi solo bloccarlo, usa “Attiva/Disattiva”.</div>
+          </div>
+        `,
+        `
+          <button class="btn btn-danger" id="mDelete">Elimina davvero</button>
+          <button class="btn btn-ghost" id="mCancel">Annulla</button>
+        `
+      );
+
+      $('#mCancel').addEventListener('click', closeAction);
+      $('#mDelete').addEventListener('click', ()=>{
+        db = loadDB();
+        const email = selectedCollabEmail;
+        db.jobs = db.jobs.filter(j => j.assignee !== email);
+        db.submissions = db.submissions.filter(s => s.from !== email);
+        delete db.users[email];
+        saveDB(db);
+
+        selectedCollabEmail = null;
+        closeAction();
+        renderCollabs(); renderJobs(); renderSubs();
+        toastMsg('Eliminato ✅');
+      });
+    });
+
+    // Create job
+    $('#newJob').addEventListener('click', ()=>{
+      db = loadDB();
+      const collabs = Object.entries(db.users)
+        .filter(([,u]) => u.role==='collab' && u.active)
+        .map(([email]) => email);
+
+      const options = collabs.length
+        ? collabs.map(e => `<option value="${escapeHTML(e)}">${escapeHTML(e)}</option>`).join('')
+        : `<option value="" disabled selected>Nessun collaboratore attivo</option>`;
+
+      openAction(
+        'Crea lavoro',
+        `
+          <div class="row">
+            <div class="field">
+              <label>Titolo</label>
+              <input id="mJobTitle" placeholder="Es. UGC — Video per Brand X" />
+            </div>
+            <div class="field">
+              <label>Assegna a</label>
+              <select id="mJobAssignee">${options}</select>
+            </div>
+          </div>
+          <div class="field" style="margin-top:10px">
+            <label>Brief</label>
+            <textarea id="mJobBrief" placeholder="1–5 righe: obiettivo, formato, cosa consegnare."></textarea>
+          </div>
+        `,
+        `
+          <button class="btn btn-primary" id="mJobCreate">Crea</button>
+          <button class="btn btn-ghost" id="mCancel">Annulla</button>
+        `
+      );
+
+      $('#mCancel').addEventListener('click', closeAction);
+      $('#mJobCreate').addEventListener('click', ()=>{
+        const title = ($('#mJobTitle').value||'').trim();
+        const assignee = ($('#mJobAssignee').value||'').trim().toLowerCase();
+        const brief = ($('#mJobBrief').value||'').trim();
+
+        if(!title){ toastMsg('Inserisci titolo'); return; }
+        if(!assignee){ toastMsg('Scegli collaboratore'); return; }
+
+        db = loadDB();
+        if(!db.users[assignee] || db.users[assignee].role!=='collab'){ toastMsg('Collaboratore non valido'); return; }
+
+        const job = { id: uid('job'), title, assignee, status:'assegnato', brief, createdAt: Date.now() };
+        db.jobs.unshift(job);
+        saveDB(db);
+
+        selectedJobId = job.id;
+        closeAction();
+        renderJobs();
+        toastMsg('Lavoro creato ✅');
+      });
+    });
+
+    // Update job status
+    $('#updateJob').addEventListener('click', ()=>{
+      db = loadDB();
+      if(!selectedJobId){ toastMsg('Seleziona un lavoro'); return; }
+      const j = db.jobs.find(x => x.id === selectedJobId);
+      if(!j){ toastMsg('Non trovato'); return; }
+
+      openAction(
+        'Aggiorna stato lavoro',
+        `
+          <div class="card" style="border-radius:18px">
+            <b>${escapeHTML(j.title)}</b>
+            <div class="mini">Assegnato a: <b>${escapeHTML(j.assignee)}</b></div>
+            <div class="mini">Stato attuale: <b>${escapeHTML(j.status)}</b></div>
+          </div>
+
+          <div class="field" style="margin-top:10px">
+            <label>Nuovo stato</label>
+            <select id="mJobStatus">
+              ${['assegnato','in corso','consegnato','in revisione','chiuso'].map(s =>
+                `<option value="${s}" ${j.status===s?'selected':''}>${s}</option>`
+              ).join('')}
+            </select>
+          </div>
+        `,
+        `
+          <button class="btn btn-primary" id="mJobSave">Salva</button>
+          <button class="btn btn-ghost" id="mCancel">Annulla</button>
+        `
+      );
+
+      $('#mCancel').addEventListener('click', closeAction);
+      $('#mJobSave').addEventListener('click', ()=>{
+        db = loadDB();
+        const job = db.jobs.find(x => x.id === selectedJobId);
+        if(!job){ toastMsg('Non trovato'); return; }
+        job.status = $('#mJobStatus').value;
+        saveDB(db);
+        closeAction();
+        renderJobs();
+        toastMsg('Stato aggiornato ✅');
+      });
+    });
+
+    // Close job
+    $('#closeJob').addEventListener('click', ()=>{
+      db = loadDB();
+      if(!selectedJobId){ toastMsg('Seleziona un lavoro'); return; }
+      const j = db.jobs.find(x => x.id === selectedJobId);
+      if(!j){ toastMsg('Non trovato'); return; }
+
+      openAction(
+        'Chiudi lavoro',
+        `
+          <div class="help">Chiudere significa: il collaboratore non lo vede più nel menu consegne (e tu lo archivi).</div>
+          <div class="card" style="border-radius:18px;margin-top:10px">
+            <b>${escapeHTML(j.title)}</b>
+            <div class="mini">Stato attuale: <b>${escapeHTML(j.status)}</b></div>
+          </div>
+        `,
+        `
+          <button class="btn btn-primary" id="mClose">Chiudi</button>
+          <button class="btn btn-ghost" id="mCancel">Annulla</button>
+        `
+      );
+
+      $('#mCancel').addEventListener('click', closeAction);
+      $('#mClose').addEventListener('click', ()=>{
+        db = loadDB();
+        const job = db.jobs.find(x => x.id === selectedJobId);
+        if(!job){ toastMsg('Non trovato'); return; }
+        job.status = 'chiuso';
+        job.closedAt = Date.now();
+        saveDB(db);
+        closeAction();
+        renderJobs();
+        toastMsg('Lavoro chiuso ✅');
+      });
+    });
+
+    // Leads refresh/tag/archive
+    $('#refreshLeads').addEventListener('click', ()=>{ renderLeads(); toastMsg('Aggiornato'); });
+
+    $('#tagLead').addEventListener('click', ()=>{
+      db = loadDB();
+      if(!selectedLeadId){ toastMsg('Seleziona un lead'); return; }
+      const lead = db.leads.find(l => l.id === selectedLeadId);
+      if(!lead){ toastMsg('Non trovato'); return; }
+
+      openAction(
+        'Tagga lead',
+        `
+          <div class="card" style="border-radius:18px">
+            <b>${escapeHTML(lead.email)}</b>
+            <div class="mini">Tipo: <b>${escapeHTML(lead.type)}</b> • Stato: <b>${escapeHTML(lead.status)}</b></div>
+          </div>
+          <div class="field" style="margin-top:10px">
+            <label>Tag</label>
+            <input id="mLeadTag" placeholder="Es. caldo / da chiamare / budget ok" value="${escapeHTML(lead.tag||'')}" />
+          </div>
+        `,
+        `
+          <button class="btn btn-primary" id="mLeadSave">Salva</button>
+          <button class="btn btn-ghost" id="mCancel">Annulla</button>
+        `
+      );
+
+      $('#mCancel').addEventListener('click', closeAction);
+      $('#mLeadSave').addEventListener('click', ()=>{
+        db = loadDB();
+        const l = db.leads.find(x => x.id === selectedLeadId);
+        if(!l){ toastMsg('Non trovato'); return; }
+        l.tag = ($('#mLeadTag').value||'').trim();
+        saveDB(db);
+        closeAction();
+        renderLeads();
+        toastMsg('Tag salvato ✅');
+      });
+    });
+
+    $('#archiveLead').addEventListener('click', ()=>{
+      db = loadDB();
+      if(!selectedLeadId){ toastMsg('Seleziona un lead'); return; }
+      const lead = db.leads.find(l => l.id === selectedLeadId);
+      if(!lead){ toastMsg('Non trovato'); return; }
+
+      openAction(
+        'Archivia lead',
+        `
+          <div class="card" style="border-radius:18px">
+            <b>${escapeHTML(lead.email)}</b>
+            <div class="mini">Questo lead verrà marcato come <b>archiviato</b>.</div>
+          </div>
+        `,
+        `
+          <button class="btn btn-primary" id="mArchive">Archivia</button>
+          <button class="btn btn-ghost" id="mCancel">Annulla</button>
+        `
+      );
+
+      $('#mCancel').addEventListener('click', closeAction);
+      $('#mArchive').addEventListener('click', ()=>{
+        db = loadDB();
+        const l = db.leads.find(x => x.id === selectedLeadId);
+        if(!l){ toastMsg('Non trovato'); return; }
+        l.status = 'archiviato';
+        saveDB(db);
+        closeAction();
+        renderLeads();
+        toastMsg('Archiviato ✅');
+      });
+    });
+
+    // Submissions refresh/review
+    $('#refreshSubs').addEventListener('click', ()=>{ renderSubs(); toastMsg('Aggiornato'); });
+
+    $('#reviewSub').addEventListener('click', ()=>{
+      db = loadDB();
+      if(!selectedSubId){ toastMsg('Seleziona una consegna'); return; }
+      const sub = db.submissions.find(s => s.id === selectedSubId);
+      if(!sub){ toastMsg('Non trovato'); return; }
+      const jobTitle = jobTitleById(sub.jobId) || 'Lavoro';
+
+      openAction(
+        'Revisione consegna',
+        `
+          <div class="card" style="border-radius:18px">
+            <b>${escapeHTML(jobTitle)}</b>
+            <div class="mini">Da: <b>${escapeHTML(sub.from)}</b> • Stato: <b>${escapeHTML(sub.status)}</b></div>
+            <div class="mini">Link: ${escapeHTML(sub.link)}</div>
+          </div>
+
+          <div class="row" style="margin-top:10px">
+            <div class="field">
+              <label>Nuovo stato</label>
+              <select id="mSubStatus">
+                ${['in revisione','approvato','modifiche'].map(s =>
+                  `<option value="${s}" ${sub.status===s?'selected':''}>${s}</option>`
+                ).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label>Nota revisione</label>
+              <input id="mSubNote" placeholder="Es. ok / manca audio / rifai hook" value="${escapeHTML(sub.reviewNote||'')}" />
+            </div>
+          </div>
+        `,
+        `
+          <button class="btn btn-primary" id="mSubSave">Salva</button>
+          <button class="btn btn-ghost" id="mCancel">Annulla</button>
+        `
+      );
+
+      $('#mCancel').addEventListener('click', closeAction);
+      $('#mSubSave').addEventListener('click', ()=>{
+        db = loadDB();
+        const s = db.submissions.find(x => x.id === selectedSubId);
+        if(!s){ toastMsg('Non trovato'); return; }
+        s.status = $('#mSubStatus').value;
+        s.reviewNote = ($('#mSubNote').value||'').trim();
+        saveDB(db);
+        closeAction();
+        renderSubs();
+        toastMsg('Revisione salvata ✅');
+      });
+    });
+
+    // =====================
+    // 10) CEO tools
+    // =====================
+    function buildBriefText(title){
+      const lines = [
+        'Obiettivo: contenuto vero, luce naturale, ritmo umano.',
+        'Formato: 9:16, hook entro 2s, 2–3 scene max.',
+        'Consegna: 1 link + 2 righe di nota (cosa hai fatto / cosa manca).'
+      ];
+      const brief = lines.join('\n');
+      return `BRIEF — ${title}\n\n${brief}`;
+    }
+
+    async function copyToClipboard(text){
+      try{
+        if(navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      }catch{}
+      try{
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly','');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      }catch{
+        return false;
+      }
+    }
+
+    $('#makeBrief').addEventListener('click', async ()=>{
+      const title = selectedJobId ? (db.jobs.find(j=>j.id===selectedJobId)?.title || 'Nuovo lavoro') : 'Nuovo lavoro';
+      const text = buildBriefText(title);
+      const ok = await copyToClipboard(text);
+      toastMsg(ok ? 'Brief copiato negli appunti ✨' : 'Non riesco a copiare: usa HTTPS o copia manualmente');
+      console.log('[Cascaldo] Brief:', text);
+    });
+
+    $('#exportData').addEventListener('click', ()=>{
+      db = loadDB();
+      const data = JSON.stringify(db, null, 2);
+      const blob = new Blob([data], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'cascaldo_export.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toastMsg('Export scaricato ✅');
+    });
+
+    $('#resetDB').addEventListener('click', ()=>{
+      openAction(
+        'Reset DB demo',
+        `<div class="help" style="border-style:solid;border-color:rgba(176,0,32,.25);background:rgba(176,0,32,.06)">
+          <b>Attenzione:</b> cancella tutto (lead, jobs, submissions, utenti creati).
+        </div>`,
+        `
+          <button class="btn btn-danger" id="mReset">Reset</button>
+          <button class="btn btn-ghost" id="mCancel">Annulla</button>
+        `
+      );
+
+      $('#mCancel').addEventListener('click', closeAction);
+      $('#mReset').addEventListener('click', ()=>{
+        localStorage.removeItem(KEY);
+        db = loadDB();
+        saveDB(db);
+        resetSelections();
+        closeAction();
+        toastMsg('DB resettato ✅');
+        if(session.role === 'ceo') enterCEO();
+        if(session.role === 'collab') enterCollab();
+      });
+    });
+
+    // =====================
+    // 11) INIT
+    // =====================
+    $('#year').textContent = new Date().getFullYear();
+
+    // Navigation quick
+    // (Niente altro)
+
+  </script>
+</body>
+</html>
